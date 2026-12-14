@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aura Dental Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={theme:{extend:{colors:{ivory:'#FBFBF9',mist:'#F1F4F2',sand:'#EAE5DC',ink:'#132226',stone:'#526065',eu:'#2A6F68',gold:'#C5A059'},fontFamily:{serif:['Fraunces','Georgia','serif'],sans:['"Plus Jakarta Sans"','system-ui','sans-serif']}}}}</script>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:5.5rem}
+body{background:#FBFBF9;color:#132226;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+:focus-visible{outline:2px solid #2A6F68;outline-offset:2px}
+@keyframes slide{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.sl{animation:slide .25s ease-out}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head>
+<body><div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+const {useState,useEffect,useMemo}=React;const h=htm.bind(React.createElement);
+const P={check:'M20 6 9 17l-5-5',x:'M18 6 6 18M6 6l12 12',clock:'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18',star:'m12 2 3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z',arrow:'M5 12h14M13 6l6 6-6 6',shield:'M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',heart:'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z',pin:'M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11zM12 7.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'};
+const Icon=({n,c='w-5 h-5',f})=>h`<svg className=${c} viewBox="0 0 24 24" fill=${f||'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d=${P[n]}/></svg>`;
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const Photo=({src,alt,cls='',style={}})=>h`<img src=${src} alt=${alt} loading="lazy" style=${style} onError=${e=>{e.currentTarget.onerror=null;e.currentTarget.src='https://placehold.co/900x600/EAE5DC/2A6F68?text='+encodeURIComponent(alt)}} className=${'object-cover bg-sand '+cls}/>`;
+
+const HERO_IMG='https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=85';
+const CATS=['All services','Preventive & comfort','Cosmetic & whitening','Clear aligners','Restorative & implants'];
+const SV=[
+{id:'exam',name:'Comprehensive Exam + 3D Scan',cat:CATS[1],dur:'60 min',comfort:'Very gentle',price:280,rec:'None',img:'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=800&q=80',d:'A relaxed first conversation, a low-dose 3D scan and a clear plan. No pressure, no surprises. New patients get the $99 special with X-rays and cleaning.'},
+{id:'clean',name:'Guided Biofilm Spa Cleaning',cat:CATS[1],dur:'50 min',comfort:'Very gentle',price:129,rec:'None',img:'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=800&q=80',d:'A warm, low-vibration cleaning with a lavender towel and your choice of music. Gums are treated gently from the first minute.'},
+{id:'whiten',name:'Laser Teeth Whitening',cat:CATS[2],dur:'75 min',comfort:'Gentle',price:450,rec:'Avoid dark drinks for 48 hours',img:'https://images.unsplash.com/photo-1609840114035-3c981b782dfe?auto=format&fit=crop&w=800&q=80',d:'Up to 8 shades brighter in one visit, using a desensitizing gel so sensitive teeth stay comfortable.'},
+{id:'veneers',name:'Porcelain Veneers',cat:CATS[2],dur:'2 visits',comfort:'Gentle',price:1100,rec:'1 to 2 days of mild sensitivity',img:'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=800&q=80',d:'Thin, minimal-prep porcelain shaped around your face and smile. You preview the design before anything is permanent. Price is per tooth.'},
+{id:'aligners',name:'Invisalign® Clear Aligners',cat:CATS[3],dur:'6 to 12 months',comfort:'Very gentle',price:4800,rec:'None. A few days of pressure per new tray',img:'https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=800&q=80',d:'Nearly invisible aligners planned on a 3D scan. You see your projected result before you commit.'},
+{id:'crown',name:'Porcelain Crown',cat:CATS[4],dur:'1 visit',comfort:'Gentle',price:1400,rec:'Same day, mild tenderness',img:'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=800&q=80',d:'A same-day ceramic crown, milled in the studio and matched to your natural shade. No temporary needed.'},
+{id:'implants',name:'Ceramic Dental Implants',cat:CATS[4],dur:'3 visits',comfort:'Gentle, with sedation options',price:3200,rec:'3 to 5 days, then gradual healing',img:'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=800&q=80',d:'Metal-free implants that restore the look and function of a missing tooth, with nitrous oxide available throughout.'},
+{id:'emergency',name:'Same-Day Emergency Care',cat:CATS[1],dur:'30 to 45 min',comfort:'Calm and quick',price:149,rec:'Depends on the issue',img:'https://images.unsplash.com/photo-1588776813677-77aaf5595b83?auto=format&fit=crop&w=800&q=80',d:'Toothache, chipped or broken tooth? We hold space every day to see you fast, ease the pain first, and explain your options.'}];
+const DOCS=[
+{n:'Dr. Maya Lindqvist',t:'DDS, Cosmetic & Biomimetic Specialist',l:'English, Swedish',i:'ML',img:'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=85',b:'Maya spent ten years refining minimal-prep veneers and bonding. She is known for slow, unhurried consults where you decide the pace.'},
+{n:'Dr. Arjun Mehta',t:'DMD, Implants & Restorative',l:'English, Hindi, Gujarati',i:'AM',img:'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=600&q=85',b:'Arjun places and restores ceramic implants, and offers nitrous oxide for anyone who feels anxious. He explains every step before it happens.'},
+{n:'Dr. Sofia Alvarez',t:'DDS, Invisalign® Diamond Provider',l:'English, Spanish',i:'SA',img:'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=600&q=85',b:'Sofia has guided over 1,200 aligner journeys, from teens to adults. She plans every case digitally so you see where your smile is heading.'}];
+const CASES=[
+{t:'Minimal-prep veneers',doc:'Dr. Maya Lindqvist',tl:'2 visits over 3 weeks',n:'Six upper veneers closed small gaps and softened uneven edges while keeping nearly all natural enamel.',b:{c:'#D8C48C',o:1},a:{c:'#FFFFFF',o:0}},
+{t:'6-month clear aligners',doc:'Dr. Sofia Alvarez',tl:'6 months, 14 trays',n:'Gentle, steady movement straightened crowded front teeth. No metal, and no changes to daily routines.',b:{c:'#EDE3C0',o:2},a:{c:'#F8F6EE',o:0}},
+{t:'In-office laser whitening',doc:'Dr. Maya Lindqvist',tl:'1 visit, 75 minutes',n:'Six shades brighter in one sitting, using a desensitizing gel for comfort.',b:{c:'#CDB77A',o:0},a:{c:'#FDFCF8',o:0}}];
+const PERKS=['Noise-canceling Bose headphones','Ceiling Netflix','Weighted blanket','Warm lavender towel','Nitrous oxide option'];
+const PROV={ppo:[['Delta Dental',1],['Cigna',.95],['MetLife',.9],['Aetna',.95],['Guardian',.9]],self:[['Self-pay, no plan',0],['Aura Wellness Membership',1]]};
+const COV={exam:1,whiten:0,crown:.5,aligners:.25};
+
+function Smile({c,o}){const id='m'+Math.random().toString(36).slice(2,7);
+ const xs=[92,128,164,200,236,272];
+ return h`<svg viewBox="0 0 400 240" className="w-full h-full block" role="img" aria-label="Smile illustration"><rect width="400" height="240" fill="#EAE5DC"/><path d="M40 125Q200 35 360 125Q200 220 40 125Z" fill="#C98F8A"/><defs><clipPath id=${id}><path d="M70 125Q200 78 330 125Q200 188 70 125Z"/></clipPath></defs><path d="M70 125Q200 78 330 125Q200 188 70 125Z" fill="#6B2F33"/><g clipPath=${'url(#'+id+')'}>${xs.map((x,i)=>{const w=o===2&&i%2?-8:0,r=o===2?(i%2?9:-6):o===1?(i%3-1)*3:0,ht=o===1?60+(i%2)*10:62;return h`<rect key=${i} x=${x} y=${86+(o===2&&i%2?6:0)} width=${o===1&&i===2?30:34} height=${ht} rx="9" fill=${c} stroke="#00000014" transform=${'rotate('+r+' '+(x+17)+' 110)'}/>`})}</g></svg>`}
+
+function Overlay({onClose,side,children,label}){
+ useEffect(()=>{const k=e=>e.key==='Escape'&&onClose();document.addEventListener('keydown',k);const p=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.removeEventListener('keydown',k);document.body.style.overflow=p}},[]);
+ return h`<div className="fixed inset-0 z-50 flex ${side?'justify-end':'items-center justify-center p-4'}" role="dialog" aria-modal="true" aria-label=${label}><div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick=${onClose}></div><div className=${'relative sl bg-ivory overflow-y-auto shadow-2xl '+(side?'w-full sm:max-w-lg h-full':'w-full max-w-md rounded-3xl p-7 max-h-[90vh]')}>${children}</div></div>`}
+const Close=({onClose})=>h`<button onClick=${onClose} aria-label="Close" className="absolute top-4 right-4 w-10 h-10 rounded-full bg-mist hover:bg-sand grid place-items-center z-10"><${Icon} n="x"/></button>`;
+const Btn=({p,...r})=>h`<button ...${r} className=${'rounded-full px-6 py-3.5 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed '+(p?'bg-eu text-white hover:bg-ink':'border border-ink/20 hover:bg-mist')+' '+(r.className||'')}/>`;
+
+function Treatments({book}){
+ const [cat,setCat]=useState(CATS[0]);const [sel,setSel]=useState(null);
+ const list=SV.filter(s=>cat===CATS[0]||s.cat===cat);
+ return h`<section id="treatments" className="max-w-6xl mx-auto px-5 py-20">
+ <h2 className="font-serif text-3xl sm:text-4xl font-light max-w-xl">What brings you in today?</h2>
+ <p className="text-stone mt-3 max-w-lg">Choose what feels closest. Every treatment shows its price, comfort level and recovery up front.</p>
+ <div className="flex gap-2 mt-8 overflow-x-auto pb-2" role="tablist">${CATS.map(c=>h`<button key=${c} role="tab" aria-selected=${c===cat} onClick=${()=>setCat(c)} className=${'whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium border transition '+(c===cat?'bg-ink text-white border-ink':'border-slate-200 hover:bg-mist')}>${c}</button>`)}</div>
+ <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">${list.map(s=>h`<button key=${s.id} onClick=${()=>setSel(s)} className="group text-left bg-mist rounded-3xl overflow-hidden border border-slate-200/80 hover:bg-sand transition flex flex-col"><div className="w-full h-36 overflow-hidden"><${Photo} src=${s.img} alt=${s.name} cls="w-full h-full group-hover:scale-105 transition duration-500"/></div><div className="p-5 flex-1 flex flex-col"><span className=${'text-xs font-semibold '+(s.cat===CATS[2]?'text-gold':'text-eu')}>${s.cat}</span><span className="font-serif text-xl mt-1.5 leading-snug">${s.name}</span><span className="mt-auto pt-4 text-sm text-stone">${s.dur} · from <b className="text-ink">${money(s.price)}</b></span></div></button>`)}</div>
+ ${sel&&h`<${Overlay} side=${1} onClose=${()=>setSel(null)} label=${sel.name}><div className="p-7 pt-16"><${Close} onClose=${()=>setSel(null)}/><div className="rounded-2xl overflow-hidden aspect-[16/9] mb-5"><${Photo} src=${sel.img} alt=${sel.name} cls="w-full h-full"/></div><h3 className="font-serif text-3xl font-light">${sel.name}</h3><p className="text-stone mt-4 leading-relaxed">${sel.d}</p><dl className="grid grid-cols-2 gap-3 mt-7">${[['Duration',sel.dur],['Comfort level',sel.comfort],['Starting price',money(sel.price)],['Recovery',sel.rec]].map(([k,v])=>h`<div key=${k} className="bg-mist rounded-2xl p-4"><dt className="text-xs text-stone">${k}</dt><dd className="font-semibold mt-1 text-sm">${v}</dd></div>`)}</dl><${Btn} p=${1} className="w-full mt-8" onClick=${()=>{const s=sel;setSel(null);book({service:s.id})}}>Book this treatment</${Btn}></div></${Overlay}>`}
+ </section>`}
+
+function BeforeAfter(){
+ const [i,setI]=useState(0);const [pos,setPos]=useState(50);const c=CASES[i];
+ return h`<section id="gallery" className="bg-mist py-20"><div className="max-w-6xl mx-auto px-5 grid lg:grid-cols-2 gap-10 items-center">
+ <div><h2 className="font-serif text-3xl sm:text-4xl font-light">Smile gallery</h2><p className="text-stone mt-3">Drag the handle, or use arrow keys, to compare. Results vary by person; every plan starts with your goals.</p>
+ <div className="flex flex-wrap gap-2 mt-6">${CASES.map((x,k)=>h`<button key=${k} onClick=${()=>{setI(k);setPos(50)}} aria-pressed=${k===i} className=${'rounded-full px-4 py-2 text-sm border '+(k===i?'bg-ink text-white border-ink':'border-slate-300 bg-ivory')}>${x.t}</button>`)}</div>
+ <div className="mt-8 bg-ivory rounded-3xl p-6 border border-slate-200/80"><p className="leading-relaxed">${c.n}</p><p className="text-sm text-stone mt-4">Timeline: <b className="text-ink">${c.tl}</b></p><p className="text-sm text-stone">Clinician: <b className="text-ink">${c.doc}</b></p></div></div>
+ <div className="relative rounded-3xl overflow-hidden aspect-[5/3] border border-slate-200/80 select-none"><div className="absolute inset-0"><${Smile} c=${c.a.c} o=${c.a.o}/></div><div className="absolute inset-0" style=${{clipPath:`inset(0 ${100-pos}% 0 0)`}}><${Smile} c=${c.b.c} o=${c.b.o}/></div>
+ <span className="absolute top-3 left-3 bg-ink/80 text-white text-xs rounded-full px-3 py-1">Before</span><span className="absolute top-3 right-3 bg-eu text-white text-xs rounded-full px-3 py-1">After</span>
+ <div className="absolute top-0 bottom-0 w-0.5 bg-white pointer-events-none" style=${{left:pos+'%'}}><span className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white shadow-lg grid place-items-center text-eu text-sm">↔</span></div>
+ <input type="range" min="0" max="100" value=${pos} onChange=${e=>setPos(+e.target.value)} aria-label="Before and after comparison" className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize"/></div></div></section>`}
+
+function Estimator({book}){
+ const [proc,setProc]=useState('exam');const [mode,setMode]=useState('ppo');const [pi,setPi]=useState(0);const [pay,setPay]=useState(false);
+ useEffect(()=>setPi(0),[mode]);
+ const r=useMemo(()=>{const fee=SV.find(s=>s.id===proc).price,[,m]=PROV[mode][pi];let cov=0;
+  if(mode==='ppo')cov=fee*COV[proc]*m;else if(m)cov=proc==='exam'?fee:fee*.25;
+  return{fee,cov,out:fee-cov}},[proc,mode,pi]);
+ const S='w-full rounded-xl border border-slate-300 bg-ivory px-4 py-3 text-sm';
+ return h`<section id="pricing" className="max-w-6xl mx-auto px-5 py-20 grid lg:grid-cols-2 gap-12">
+ <div><h2 className="font-serif text-3xl sm:text-4xl font-light">Know your cost before you sit down</h2><p className="text-stone mt-3 max-w-md">Most PPO plans accepted. We verify benefits for you, and 0% APR plans spread costs over 12 months.</p><p className="text-xs text-stone mt-6 max-w-md">Estimates only. Final coverage depends on your plan, deductible and annual maximum. We confirm exact numbers before treatment.</p></div>
+ <div className="bg-mist rounded-3xl p-7 border border-slate-200/80 space-y-5">
+ <label className="block text-sm font-medium">Procedure<select className=${S+' mt-1.5'} value=${proc} onChange=${e=>setProc(e.target.value)}>${['exam','whiten','crown','aligners'].map(id=>h`<option key=${id} value=${id}>${SV.find(s=>s.id===id).name}</option>`)}</select></label>
+ <div className="grid grid-cols-2 gap-2 bg-ivory p-1 rounded-full text-sm font-medium">${[['ppo','I have PPO insurance'],['self','Self-pay / membership']].map(([k,l])=>h`<button key=${k} onClick=${()=>setMode(k)} aria-pressed=${mode===k} className=${'rounded-full py-2.5 '+(mode===k?'bg-eu text-white':'')}>${l}</button>`)}</div>
+ <label className="block text-sm font-medium">${mode==='ppo'?'Insurance provider':'Plan'}<select className=${S+' mt-1.5'} value=${pi} onChange=${e=>setPi(+e.target.value)}>${PROV[mode].map((p,k)=>h`<option key=${k} value=${k}>${p[0]}</option>`)}</select></label>
+ <dl className="bg-ivory rounded-2xl p-5 space-y-2 text-sm"><div className="flex justify-between"><dt className="text-stone">Estimated retail fee</dt><dd>${money(r.fee)}</dd></div><div className="flex justify-between"><dt className="text-stone">Estimated coverage</dt><dd className="text-eu">− ${money(r.cov)}</dd></div><div className="flex justify-between border-t border-slate-200 pt-3 text-base font-semibold"><dt>Your estimated cost</dt><dd>${money(r.out)}</dd></div>${pay&&r.out>0&&h`<div className="flex justify-between text-eu"><dt>12 months at 0% APR</dt><dd>${money(r.out/12)}/mo</dd></div>`}</dl>
+ <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked=${pay} onChange=${e=>setPay(e.target.checked)} className="accent-[#2A6F68] w-4 h-4"/>Show 12-month payment plan</label>
+ <${Btn} p=${1} className="w-full" onClick=${()=>book({service:proc})}>Book this visit</${Btn}></div></section>`}
+
+function Doctors(){
+ const [d,setD]=useState(null);
+ return h`<section id="doctors" className="bg-sand/60 py-20"><div className="max-w-6xl mx-auto px-5"><h2 className="font-serif text-3xl sm:text-4xl font-light">Meet your clinicians</h2>
+ <div className="grid md:grid-cols-3 gap-5 mt-8">${DOCS.map(x=>h`<button key=${x.n} onClick=${()=>setD(x)} className="group text-left bg-ivory rounded-3xl overflow-hidden border border-slate-200/80 hover:shadow-lg transition flex flex-col"><div className="w-full h-60 overflow-hidden"><${Photo} src=${x.img} alt=${x.n} cls="w-full h-full object-top group-hover:scale-105 transition duration-500"/></div><div className="p-6"><span className="block font-serif text-xl">${x.n}</span><span className="block text-sm text-eu mt-1">${x.t}</span><span className="block text-sm text-stone mt-2">Speaks ${x.l}</span><span className="block text-sm font-semibold mt-4">Read bio</span></div></button>`)}</div>
+ <h3 className="font-serif text-2xl font-light mt-16">The comfort menu, always complimentary</h3><div className="flex flex-wrap gap-3 mt-5">${PERKS.map(p=>h`<span key=${p} className="bg-ivory rounded-full px-5 py-2.5 text-sm border border-slate-200/80">${p}</span>`)}</div></div>
+ ${d&&h`<${Overlay} onClose=${()=>setD(null)} label=${d.n}><${Close} onClose=${()=>setD(null)}/><div className="w-24 h-24 rounded-full overflow-hidden border-2 border-eu/30"><${Photo} src=${d.img} alt=${d.n} cls="w-full h-full object-top"/></div><h3 className="font-serif text-2xl mt-4">${d.n}</h3><p className="text-eu text-sm mt-1">${d.t}</p><p className="text-stone mt-4 leading-relaxed">${d.b}</p><p className="text-sm mt-4">Languages: ${d.l}</p></${Overlay}>`}</section>`}
+
+const SLOTS=[['8:30 AM',8,30],['9:30 AM',9,30],['10:30 AM',10,30],['11:30 AM',11,30],['1:00 PM',13,0],['2:30 PM',14,30],['3:30 PM',15,30],['4:30 PM',16,30]];
+const DAYS=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()+i+1);return d});
+const TYPES=[['new','New patient','$99 exam, X-rays and cleaning special'],['returning','Returning patient','Welcome back. Pick any service.'],['emergency','Emergency visit','We will see you today or tomorrow']];
+
+function Booking({init,onClose}){
+ const [st,setSt]=useState(0);const [f,setF]=useState({type:init.service==='emergency'?'emergency':'new',service:init.service||'',doc:'Next available',day:0,slot:'',name:'',phone:'',email:'',ins:'',promo:''});
+ const [done,setDone]=useState(null);const [err,setErr]=useState('');
+ const u=(k,v)=>setF(o=>({...o,[k]:v}));const sv=SV.find(s=>s.id===(f.type==='emergency'?'emergency':f.service));
+ const promoOk=f.promo.trim().toUpperCase()==='SMILE50';
+ const base=sv?(f.type==='new'&&sv.id==='exam'?99:sv.price):0;const off=promoOk&&sv&&sv.id==='whiten'?50:0;
+ const ok=[true,!!sv,f.slot!==''][st];
+ const submit=()=>{if(f.name.trim().length<2)return setErr('Enter your full name.');if(!/^[\d\s()+-]{7,}$/.test(f.phone))return setErr('Enter a valid phone number.');if(!/^\S+@\S+\.\S+$/.test(f.email))return setErr('Enter a valid email address.');
+  if(f.promo&&!promoOk)return setErr('That promo code is not valid. Clear it or try again.');setErr('');setDone('AUR-'+Math.floor(1000+Math.random()*9000))};
+ const day=DAYS[f.day],fd=day.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+ const sl=SLOTS.find(s=>s[0]===f.slot);
+ const cal=()=>{if(!sl)return'#';const p=n=>String(n).padStart(2,'0'),dt=`${day.getFullYear()}${p(day.getMonth()+1)}${p(day.getDate())}`;return`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Aura Dental: '+(sv?sv.name:'Visit'))}&dates=${dt}T${p(sl[1])}${p(sl[2])}00/${dt}T${p(sl[1]+1)}${p(sl[2])}00&location=${encodeURIComponent('Aura Dental Studio')}`};
+ const lab='block text-sm font-medium',inp='w-full mt-1.5 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm';
+ return h`<${Overlay} side=${1} onClose=${onClose} label="Book an appointment"><div className="p-7 pt-16 min-h-full flex flex-col"><${Close} onClose=${onClose}/>
+ ${done?h`<div><div className="bg-eu text-white rounded-3xl p-7"><div className="w-12 h-12 rounded-full bg-white/20 grid place-items-center"><${Icon} n="check"/></div><h3 className="font-serif text-3xl font-light mt-5">You're booked, ${f.name.split(' ')[0]}.</h3><p className="opacity-90 mt-2 text-sm">Confirmation ${done}. We sent details to ${f.email}.</p><dl className="mt-6 space-y-2 text-sm"><div>${sv.name}</div><div>${fd}, ${f.slot}</div><div>${f.doc==='Next available'?'With the next available clinician':f.doc}</div><div>Estimated due at visit: <b>${money(Math.max(0,base-off))}</b></div></dl></div>
+ <div className="grid grid-cols-2 gap-3 mt-4"><a href=${cal()} target="_blank" rel="noopener" className="text-center rounded-full border border-ink/20 py-3 text-sm font-semibold hover:bg-mist">Add to calendar</a><a href="https://www.google.com/maps/search/?api=1&query=Aura+Dental+Studio" target="_blank" rel="noopener" className="text-center rounded-full border border-ink/20 py-3 text-sm font-semibold hover:bg-mist">Get directions</a></div><p className="text-sm text-stone mt-6">Arrive 10 minutes early for tea and a quiet moment. Need to change plans? Reply to your confirmation email.</p><${Btn} p=${1} className="w-full mt-6" onClick=${onClose}>Done</${Btn}></div>`:h`
+ <div className="flex gap-1.5 mb-6" aria-label=${'Step '+(st+1)+' of 4'}>${[0,1,2,3].map(k=>h`<span key=${k} className=${'h-1.5 flex-1 rounded-full '+(k<=st?'bg-eu':'bg-sand')}/>`)}</div>
+ ${st===0&&h`<div><h3 className="font-serif text-2xl font-light">What kind of visit?</h3><div className="space-y-3 mt-5">${TYPES.map(([k,t,s])=>h`<button key=${k} onClick=${()=>u('type',k)} aria-pressed=${f.type===k} className=${'w-full text-left rounded-2xl p-5 border '+(f.type===k?'border-eu bg-mist':'border-slate-200 hover:bg-mist')}><b>${t}</b><span className="block text-sm text-stone mt-1">${s}</span></button>`)}</div></div>`}
+ ${st===1&&h`<div><h3 className="font-serif text-2xl font-light">Service and clinician</h3>${f.type==='emergency'?h`<p className="mt-4 bg-mist rounded-2xl p-4 text-sm">Same-Day Emergency Care is selected. Describe the problem in the details step.</p>`:h`<div className="space-y-2 mt-5">${SV.filter(s=>s.id!=='emergency').map(s=>h`<button key=${s.id} onClick=${()=>u('service',s.id)} aria-pressed=${f.service===s.id} className=${'w-full flex justify-between rounded-xl px-4 py-3 text-sm text-left border '+(f.service===s.id?'border-eu bg-mist':'border-slate-200')}><span>${s.name}</span><span className="text-stone">${money(s.price)}</span></button>`)}</div>`}
+ <label className=${lab+' mt-6'}>Clinician<select className=${inp} value=${f.doc} onChange=${e=>u('doc',e.target.value)}><option>Next available</option>${DOCS.map(d=>h`<option key=${d.n}>${d.n}</option>`)}</select></label></div>`}
+ ${st===2&&h`<div><h3 className="font-serif text-2xl font-light">Pick a time</h3><div className="flex gap-2 overflow-x-auto mt-5 pb-2">${DAYS.map((d,k)=>h`<button key=${k} onClick=${()=>{u('day',k);u('slot','')}} aria-pressed=${f.day===k} className=${'shrink-0 w-16 rounded-2xl py-3 text-center border '+(f.day===k?'bg-eu text-white border-eu':'border-slate-200')}><span className="block text-xs">${d.toLocaleDateString('en-US',{weekday:'short'})}</span><span className="block text-lg font-semibold">${d.getDate()}</span></button>`)}</div>
+ ${[['Morning',0,4],['Afternoon',4,8]].map(([n,a,b])=>h`<div key=${n} className="mt-5"><p className="text-sm text-stone mb-2">${n}</p><div className="grid grid-cols-2 gap-2">${SLOTS.slice(a,b).map((s,k)=>{const off=(f.day*3+(a+k)*2)%5===3;return h`<button key=${s[0]} disabled=${off} onClick=${()=>u('slot',s[0])} aria-pressed=${f.slot===s[0]} className=${'rounded-full py-2.5 text-sm border disabled:opacity-30 disabled:line-through '+(f.slot===s[0]?'bg-ink text-white border-ink':'border-slate-300')}>${s[0]}</button>`})}</div></div>`)}</div>`}
+ ${st===3&&h`<div><h3 className="font-serif text-2xl font-light">Your details</h3><div className="bg-mist rounded-2xl p-4 text-sm mt-4">${sv.name}<br/>${fd}, ${f.slot}</div>
+ <label className=${lab+' mt-4'}>Full name<input className=${inp} value=${f.name} onChange=${e=>u('name',e.target.value)} autoComplete="name"/></label>
+ <label className=${lab+' mt-3'}>Phone<input className=${inp} type="tel" value=${f.phone} onChange=${e=>u('phone',e.target.value)} autoComplete="tel"/></label>
+ <label className=${lab+' mt-3'}>Email<input className=${inp} type="email" value=${f.email} onChange=${e=>u('email',e.target.value)} autoComplete="email"/></label>
+ <label className=${lab+' mt-3'}>Insurance or notes (optional)<input className=${inp} value=${f.ins} onChange=${e=>u('ins',e.target.value)} placeholder="Provider, or anything we should know"/></label>
+ <label className=${lab+' mt-3'}>Promo code (optional)<input className=${inp} value=${f.promo} onChange=${e=>u('promo',e.target.value)} placeholder="SMILE50 takes $50 off whitening"/></label>
+ ${promoOk&&h`<p className="text-sm text-eu mt-2">${off?'SMILE50 applied: $50 off.':'SMILE50 applies to Laser Teeth Whitening only.'}</p>`}
+ <p className="mt-4 font-semibold">Estimated due at visit: ${money(Math.max(0,base-off))}</p>${err&&h`<p role="alert" className="text-sm text-red-700 mt-3">${err}</p>`}</div>`}
+ <div className="mt-auto pt-8 flex gap-3">${st>0&&h`<${Btn} onClick=${()=>setSt(st-1)}>Back</${Btn}>`}${st<3?h`<${Btn} p=${1} className="flex-1" disabled=${!ok} onClick=${()=>setSt(st+1)}>Continue</${Btn}>`:h`<${Btn} p=${1} className="flex-1" onClick=${submit}>Confirm appointment</${Btn}>`}</div>`}</div></${Overlay}>`}
+
+function App(){
+ const [bk,setBk]=useState(null);const book=(p={})=>setBk({...p,k:Math.random()});
+ const tomorrow=DAYS[0].toLocaleDateString('en-US',{weekday:'short'});
+ return h`<div>
+ <header className="sticky top-0 z-40 bg-ivory/75 backdrop-blur-md border-b border-slate-200/80"><div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-4"><a href="#" className="font-serif text-xl tracking-wide">AURA DENTAL</a>
+ <nav className="hidden lg:flex gap-7 text-sm text-stone">${[['Treatments','treatments'],['Smile Gallery','gallery'],['Pricing & Insurance','pricing'],['Our Doctors','doctors']].map(([l,i])=>h`<a key=${i} href=${'#'+i} className="hover:text-ink">${l}</a>`)}</nav>
+ <div className="flex items-center gap-4"><span className="hidden md:flex items-center gap-2 text-xs text-stone"><span className="w-2 h-2 rounded-full bg-eu"></span>Next available: Tomorrow, 10:30 AM</span><${Btn} p=${1} className="!py-2.5" onClick=${()=>book()}>Book visit</${Btn}></div></div></header>
+ <main><section className="max-w-6xl mx-auto px-5 pt-14 pb-20 grid lg:grid-cols-2 gap-12 items-center"><div>
+ <h1 className="font-serif font-light text-4xl sm:text-5xl lg:text-6xl leading-[1.08]">Dentistry designed around how you want to feel</h1>
+ <p className="text-stone text-lg mt-6 max-w-md leading-relaxed">Gentle laser technology, upfront pricing and spa-like comfort. Nobody will rush or judge you here.</p>
+ <div className="flex flex-wrap gap-3 mt-8"><${Btn} p=${1} onClick=${()=>book()}>Book first visit: $99 new patient special</${Btn}><${Btn} onClick=${()=>document.getElementById('treatments').scrollIntoView()}>Explore treatments</${Btn}></div>
+ <div className="flex flex-wrap gap-x-6 gap-y-2 mt-10 text-sm text-stone"><span className="flex items-center gap-1.5 text-ink"><span className="text-gold flex"><${Icon} n="star" c="w-4 h-4" f="currentColor"/></span>4.98 Google rating (640+ reviews)</span><span className="flex items-center gap-1.5"><${Icon} n="shield" c="w-4 h-4"/>Most PPO insurance accepted</span><span className="flex items-center gap-1.5"><${Icon} n="heart" c="w-4 h-4"/>0% APR payment plans</span></div></div>
+ <div className="relative"><div className="rounded-[2rem] overflow-hidden aspect-[5/4] border border-slate-200/80 shadow-lg"><${Photo} src=${HERO_IMG} alt="Calm modern dental studio suite" cls="w-full h-full"/></div><div className="absolute -bottom-5 left-5 bg-ivory rounded-2xl shadow-lg px-5 py-3 flex items-center gap-3 border border-slate-200/80"><${Icon} n="cal" c="w-5 h-5 text-eu"/><span className="text-sm"><b>Next available</b><br/><span className="text-stone">${tomorrow}, 10:30 AM</span></span></div></div></section>
+ <${Treatments} book=${book}/><${BeforeAfter}/><${Estimator} book=${book}/><${Doctors}/></main>
+ <footer className="max-w-6xl mx-auto px-5 py-12 grid sm:grid-cols-3 gap-8 text-sm text-stone"><div><p className="font-serif text-xl text-ink">AURA DENTAL STUDIO</p><p className="mt-2">Calm, modern dental care.</p></div><div><p className="text-ink font-semibold">Hours</p><p className="mt-2">Mon to Fri 8:00 AM to 6:00 PM<br/>Sat 9:00 AM to 2:00 PM<br/>Emergencies seen daily</p></div><div><p className="text-ink font-semibold">Questions?</p><p className="mt-2">Book online, and we will call to confirm. Your information stays private.</p></div></footer>
+ ${bk&&h`<${Booking} key=${bk.k} init=${bk} onClose=${()=>setBk(null)}/>`}</div>`}
+ReactDOM.createRoot(document.getElementById('root')).render(h`<${App}/>`);
+</script></body></html>
